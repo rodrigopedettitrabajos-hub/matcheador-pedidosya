@@ -10,7 +10,7 @@ La presentación completa está en [`docs/Presentacion Matcheador.pdf`](docs/Pre
 
 ### 1. Soltá las planillas
 
-Arrastrá las tres planillas a la pantalla (o hacé clic para elegirlas): `productos-XXXX.xlsx` y `opcionales-XXXX.xlsx` que manda PedidosYa, y el listado exportado de HIOPOS. Reconoce cuál es cuál por su contenido, no por el nombre del archivo.
+Arrastrá las tres planillas a la pantalla (o hacé clic para elegirlas): `productos-XXXX.xlsx` y `opcionales-XXXX.xlsx` que manda PedidosYa, y el listado exportado de HIOPOS. Reconoce cuál es cuál por su contenido, no por el nombre del archivo. También sirven sin la fila de títulos, si las columnas están en el orden original: los títulos se agregan solos en la descarga.
 
 ![Carga de planillas](docs/img/carga.jpg)
 
@@ -23,7 +23,7 @@ En la pestaña **Productos** se ve el menú como lo ve el cliente: cada producto
 | Verde | Listo | Match seguro, no hay que tocar nada. |
 | Amarillo | Revisar | Hay más de un candidato parecido: mirá y tocá **Confirmar** o **Cambiar**. |
 | Rojo | Sin match | No hay nada parecido en HIOPOS: tocá **Elegir**, o dejalo sin código y crealo en HIOPOS. |
-| Violeta | Confirmado | Lo elegiste o confirmaste vos. |
+| Violeta | Confirmado | Lo elegiste o confirmaste vos, o decidiste dejarlo sin código. |
 
 Solo hay que detenerse en lo amarillo y lo rojo.
 
@@ -43,7 +43,7 @@ En la pestaña **Opcionales** aparecen agrupados por producto, con sus grupos y 
 
 ### 5. Descargá y enviá
 
-Tocá **Descargar planillas**: bajan `productos-XXXX.xlsx` y `opcionales-XXXX.xlsx` con los SKU completos, listas para enviar a PedidosYa.
+Tocá **Descargar planillas**: bajan `productos-XXXX.xlsx` y `opcionales-XXXX.xlsx` con los SKU completos, listas para enviar a PedidosYa. Las columnas SKU van en formato texto, para que Excel no convierta "2-2" en fecha. Si algún código no tiene el formato Número-Número, avisa cuáles son y no descarga hasta que los corrijas.
 
 ## Versión web
 

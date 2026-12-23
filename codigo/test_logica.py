@@ -151,6 +151,29 @@ class Planillas(unittest.TestCase):
         self.assertEqual((celda.value, self.color(celda)), ("401", "amarillo"))
         self.assertNotIn(LEYENDA, celda.comment.text)
 
+    def test_planillas_sin_titulos(self):
+        prod = ["Minutas", 11, None, None, "Alitas x6", 499, None, None, None, None, 9001, None, None, None, 1]
+        opc = [None, "Salsas", None, None, None, None, 2, 801, "Salsa mostaza", 0, None, None, 0, "Alitas x6", 9001, 801, 1]
+        hio = [[10, 10, tarifa, "ALITAS X 6", None, precio, "10-10"] for tarifa, precio in (("A", 499), ("B", 550))]
+        hio.append([12, 12, "A", "SALSA MOSTAZA", "SALSAS", 0, "12-12"])
+        ruta_h = self.dir / "hiopos.xlsx"
+        for primera in ([], [None]):  # sin la fila de títulos, o con la fila vacía
+            libro(self.prod, *([primera, [prod]] if primera else [prod, []]))
+            libro(self.opc, *([primera, [opc]] if primera else [opc, []]))
+            libro(ruta_h, hio[0], hio[1:])
+            h = m.leer_hiopos(ruta_h)
+            self.assertEqual([x["cod"] for x in h], ["10-10", "12-12"])  # una fila por tarifa es un solo artículo
+            m.procesar(h, self.prod, self.opc, self.dir / "Salida")
+            ws_p = openpyxl.load_workbook(self.dir / "Salida" / self.prod.name).worksheets[0]
+            ws_o = openpyxl.load_workbook(self.dir / "Salida" / self.opc.name).worksheets[0]
+            self.assertEqual((ws_p["G1"].value, ws_p["G2"].value), ("SKU", "10-10"))
+            self.assertEqual((ws_o["A2"].value, ws_o["K1"].value, ws_o["K2"].value), ("10-10", "SKU", "12-12"))
+
+    def test_columnas_corridas_avisa(self):
+        libro(self.prod, ["Minutas", "Alitas x6", 499, None, 9001], [])
+        with self.assertRaises(SystemExit):
+            m.con_titulos(openpyxl.load_workbook(self.prod).worksheets[0], "productos")
+
 
 if __name__ == "__main__":
     unittest.main()
