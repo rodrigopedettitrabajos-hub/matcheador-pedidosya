@@ -10,6 +10,7 @@ Cada cambio que se publica suma una versión arriba de todo. La primera línea `
 - Corregir un opcional ya confirmado corrige todos los que tenían ese mismo código.
 - Podés soltar los archivos en cualquier parte de la pantalla. Si la planilla trae más de una hoja, se descargan todas.
 - Más rápida con cartas grandes, y muestra cuando está buscando.
+- Actualizada la librería que lee los Excel, por seguridad.
 - En el celular, "Descargar planillas" queda fijo abajo y los botones son más grandes. Mejor lectura con teclado y lector de pantalla.
 
 ## 1.8.0 — 2026-12-23

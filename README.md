@@ -67,7 +67,7 @@ Para casos que no reconoce, agregar variantes en `SINONIMOS` / `RELLENO`.
 | `planillas/` | Planillas de clientes para `test_enviados.js`. No se suben al repo y se pueden borrar cuando quieras. |
 | `docs/` | Presentación (`Presentacion Matcheador.pdf`, se genera desde `presentacion.html` imprimiéndolo con Edge/Chrome) y capturas. |
 | `codigo/matcheador.html` + `codigo/matcher.js` | Pantalla (fuente) y reglas de matcheo y descarga. |
-| `codigo/empaquetar.py` | Arma `Para tecnicos/Matcheador.html` incrustando `matcher.js`, `vendor/xlsx.full.min.js` (SheetJS 0.18.5) y las novedades de `CHANGELOG.md`. Correrlo tras cada cambio. |
+| `codigo/empaquetar.py` | Arma `Para tecnicos/Matcheador.html` incrustando `matcher.js`, `vendor/xlsx.full.min.js` (SheetJS 0.20.3) y las novedades de `CHANGELOG.md`. Correrlo tras cada cambio. |
 | `codigo/test_enviados.js` | Compara lo que arma la herramienta contra `planillas/Enviados PYA/` (lo que se envió a mano): `node codigo/test_enviados.js`. |
 | `codigo/test_logica.js` | Pruebas del matcheo, la carga y la descarga con datos inventados: `node codigo/test_logica.js`. Corre solo en cada pull request y antes de cada publicación. |
 
