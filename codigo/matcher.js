@@ -47,6 +47,10 @@ function similitud(a, b) {
   return a.length || b.length ? 2 * comunes / (a.length + b.length) : 0;
 }
 
+// Formato de los códigos de HIOPOS: "Número-Número" (ej. 123-45), con o sin espacios en el guion
+const CODIGO = /^\d+\s*-\s*\d+$/;
+const codigoValido = c => CODIGO.test(String(c ?? "").trim());
+
 const numCod = h => parseInt(h.cod.split("-")[0], 10) || 0;
 
 function ranking(nombre, hiopos) {
@@ -80,7 +84,7 @@ function prepararHiopos(filas) {
 }
 
 /* ---------- Qué planilla es ---------- */
-// Títulos en el orden en que exportan PedidosYa y HIOPOS 
+// Títulos en el orden en que exportan PedidosYa y HIOPOS
 const TITULOS = {
   productos: ["Sección", "ID Sección", "SKU Sección", "SKU Name Sección", "Nombre", "Precio", "SKU", "SKU Name", "Descripción", "Imagen",
     "ID", "GTIN", "Stock", "Global Catalog ID", "Indice"],
@@ -91,7 +95,7 @@ const TITULOS = {
 };
 const NECESARIOS = { hiopos: ["Cód. PedidosYa", "Artículo"], opcionales: ["Nombre Opción", "SKU", "SKU Producto", "ID Producto"], productos: ["Sección", "Nombre", "SKU", "ID"] };
 // Sin títulos: qué tiene que haber en cada posición. Los SKU suelen venir vacíos, así que solo se ubican si el resto está en su lugar.
-const LETRAS = /\p{L}/u, NUMERO = /^\d+([.,]\d+)?$/, CODIGO = /^\d+\s*-\s*\d+$/;
+const LETRAS = /\p{L}/u, NUMERO = /^\d+([.,]\d+)?$/;
 const FORMA = {
   productos: { 0: LETRAS, 4: LETRAS, 5: NUMERO, 10: NUMERO },
   opcionales: { 1: LETRAS, 7: NUMERO, 8: LETRAS, 13: LETRAS, 14: NUMERO },
@@ -120,4 +124,4 @@ function reconocer(filas) {
   return null;
 }
 
-if (typeof module !== "undefined") module.exports = { plano, normalizar, similitud, buscar, ranking, prepararHiopos, reconocer };
+if (typeof module !== "undefined") module.exports = { plano, codigoValido, normalizar, similitud, buscar, ranking, prepararHiopos, reconocer };

@@ -2,6 +2,11 @@
 
 Cada cambio que se publica suma una versión arriba de todo. La primera línea `## X.Y.Z` es la versión que muestra la app y la que se etiqueta en git.
 
+## 1.8.0 — 2026-12-23
+- Antes de descargar las planillas revisa que todos los códigos tengan el formato Número-Número (ej. 123-45). Si alguno no cumple, avisa cuáles y no descarga hasta corregirlos.
+- Las columnas SKU se descargan en formato texto, tal cual el código: Excel ya no convierte "2-2" en fecha.
+- El tutorial "¿Cómo funciona?" y la presentación muestran la pantalla actual.
+
 ## 1.7.0 — 2026-12-23
 - Acepta las tres planillas aunque les falte la fila de títulos, si las columnas están en el orden original. Al descargar, los títulos se agregan solos.
 - Listado HIOPOS con varias tarifas: cada artículo aparece una sola vez en vez de una por tarifa. Si el precio cambia según la tarifa, no se muestra.

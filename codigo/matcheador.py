@@ -54,13 +54,63 @@ def similitud(a, b):
     return 2 * comunes / (len(a) + len(b)) if a or b else 0
 
 
+# Lo mismo que reconocer() en matcher.js: títulos en el orden en que exportan PedidosYa y HIOPOS, y qué tiene que haber en cada posición
+TITULOS = {
+    "productos": ["Sección", "ID Sección", "SKU Sección", "SKU Name Sección", "Nombre", "Precio", "SKU", "SKU Name", "Descripción", "Imagen",
+                  "ID", "GTIN", "Stock", "Global Catalog ID", "Indice"],
+    "opcionales": ["SKU Producto", "Grupo de opciones", "SKU Grupo de opciones", "SKU Nombre Grupo de opciones", "Cantidad Grupo de opciones",
+                   "Cantidad mínima Grupo de opciones", "Cantidad máxima Grupo de opciones", "ID Opción", "Nombre Opción", "Precio", "SKU",
+                   "SKU Nombre", "Modifica precio", "Nombre Producto", " ID Producto", "IS ID Opción", "Indice"],
+    "hiopos": ["Artículo", "Familia", "Precio", "Cód. PedidosYa"],  # juntas; antes puede traer otras, como la tarifa
+}
+NECESARIOS = {"productos": ["Nombre", "SKU", "ID"], "opcionales": ["Nombre Opción", "SKU", "SKU Producto", "ID Producto"],
+              "hiopos": ["Cód. PedidosYa", "Artículo", "Familia"]}
+LETRAS, NUMERO, CODIGO = r".*[^\W\d_]", r"\d+([.,]\d+)?$", r"\d+\s*-\s*\d+$"
+FORMA = {"productos": {0: LETRAS, 4: LETRAS, 5: NUMERO, 10: NUMERO},
+         "opcionales": {1: LETRAS, 7: NUMERO, 8: LETRAS, 13: LETRAS, 14: NUMERO},
+         "hiopos": {0: LETRAS, 3: CODIGO}}
+
+
+def con_titulos(ws, tipo):
+    """Agrega la fila de títulos si falta. Si las columnas no están en el orden original, avisa y sale."""
+    filas = [[str(v if v is not None else "").strip() for v in f] for f in ws.iter_rows(values_only=True)]
+    vacias = next((i for i, f in enumerate(filas) if any(f)), 0)
+    if vacias:
+        ws.delete_rows(1, vacias)
+        filas = filas[vacias:]
+    if all(n in filas[0] for n in NECESARIOS[tipo]):
+        return
+    titulos = TITULOS[tipo]
+    con_cab = any(t.strip() in filas[0] for t in titulos)
+    datos = filas[1:] if con_cab else filas
+
+    def es(c, patron):
+        vals = [f[c] for f in datos if c < len(f) and f[c]]
+        return sum(bool(re.match(patron, v, re.S)) for v in vals) > len(vals) / 2
+
+    desde = next((c for c in range(len(filas[0])) if es(c, CODIGO)), -1) - 3 if tipo == "hiopos" else 0
+    if desde < 0 or not all(es(desde + c, p) for c, p in FORMA[tipo].items()):
+        sys.exit(f"No reconozco la planilla de {tipo}: si no tiene títulos, las columnas tienen que estar en el orden original.")
+    if not con_cab:
+        ws.insert_rows(1)
+    for i, t in enumerate(titulos):
+        ws.cell(1, desde + i + 1).value = t
+
+
 def leer_hiopos(ruta):
     with open(ruta, "rb") as f:  # el .xls de HIOPOS es en realidad un .xlsx; abrir por stream evita el chequeo de extensión
-        filas = list(openpyxl.load_workbook(f, data_only=True).worksheets[0].iter_rows(values_only=True))
+        ws = openpyxl.load_workbook(f, data_only=True).worksheets[0]
+    con_titulos(ws, "hiopos")
+    filas = list(ws.iter_rows(values_only=True))
     cab = [str(c).strip() for c in filas[0]]
     i_cod, i_nom, i_fam = cab.index("Cód. PedidosYa"), cab.index("Artículo"), cab.index("Familia")
-    return [{"cod": str(r[i_cod]).strip(), "nombre": str(r[i_nom]).strip(), "familia": r[i_fam] or "",
-             "tokens": normalizar(r[i_nom])} for r in filas[1:] if r[i_cod]]
+    # Con varias tarifas el mismo artículo viene una vez por tarifa: queda uno solo
+    unicos = {}
+    for r in filas[1:]:
+        cod, nombre = str(r[i_cod] or "").strip(), str(r[i_nom] or "").strip()
+        if cod and (cod, nombre) not in unicos:
+            unicos[cod, nombre] = {"cod": cod, "nombre": nombre, "familia": r[i_fam] or "", "tokens": normalizar(nombre)}
+    return list(unicos.values())
 
 
 def num_cod(cod):
@@ -115,6 +165,7 @@ def procesar(hiopos, ruta_prod, ruta_opc, salida):
 
     wb = openpyxl.load_workbook(ruta_prod)
     ws = wb.worksheets[0]
+    con_titulos(ws, "productos")
     c = columnas(ws)
     sku_por_id = {}
     for fila in range(2, ws.max_row + 1):
@@ -129,6 +180,7 @@ def procesar(hiopos, ruta_prod, ruta_opc, salida):
 
     wb = openpyxl.load_workbook(ruta_opc)
     ws = wb.worksheets[0]
+    con_titulos(ws, "opcionales")
     c = columnas(ws)
     for fila in range(2, ws.max_row + 1):
         nombre = ws.cell(fila, c["Nombre Opción"]).value

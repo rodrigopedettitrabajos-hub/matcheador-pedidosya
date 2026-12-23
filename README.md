@@ -43,7 +43,7 @@ En la pestaña **Opcionales** aparecen agrupados por producto, con sus grupos y 
 
 ### 5. Descargá y enviá
 
-Tocá **Descargar planillas**: bajan `productos-XXXX.xlsx` y `opcionales-XXXX.xlsx` con los SKU completos, listas para enviar a PedidosYa.
+Tocá **Descargar planillas**: bajan `productos-XXXX.xlsx` y `opcionales-XXXX.xlsx` con los SKU completos, listas para enviar a PedidosYa. Las columnas SKU van en formato texto, para que Excel no convierta "2-2" en fecha. Si algún código no tiene el formato Número-Número, avisa cuáles son y no descarga hasta que los corrijas.
 
 ## Versión web
 
