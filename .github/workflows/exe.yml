@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: node codigo/test_logica.js
       - run: pip install pyinstaller
       - run: python codigo/empaquetar.py
       - run: pyinstaller --onefile --noconsole --name Matcheador --icon codigo/icono.ico --add-data "Para tecnicos/Matcheador.html;." codigo/abrir.py

@@ -21,7 +21,7 @@ En la pestaña **Productos** se ve el menú como lo ve el cliente: cada producto
 | Color | Estado | Qué hacer |
 |---|---|---|
 | Verde | Listo | Match seguro, no hay que tocar nada. |
-| Amarillo | Revisar | Hay más de un candidato parecido: mirá y tocá **Confirmar** o **Cambiar**. |
+| Amarillo | Revisar | Hay más de un candidato parecido, o el nombre no es igual del todo: mirá y tocá **Confirmar** o **Cambiar**. |
 | Rojo | Sin match | No hay nada parecido en HIOPOS: tocá **Elegir**, o dejalo sin código y crealo en HIOPOS. |
 | Violeta | Confirmado | Lo elegiste o confirmaste vos, o decidiste dejarlo sin código. |
 
@@ -53,7 +53,7 @@ Para sacar una versión nueva: agregá arriba de todo en `CHANGELOG.md` un `## X
 
 ## Cómo matchea
 
-Compara nombres palabra por palabra, ignorando acentos, mayúsculas y relleno ("más", "con", "para"), y tolera faltas de ortografía. Las medidas ("600 g") no cuentan si HIOPOS no las tiene, pero si los dos nombres tienen medida y es distinta, no es el mismo artículo. Ante empate prefiere la familia `PEDIDOYA` y después el código más bajo; esa preferencia ordena, pero no alcanza para dar un match por bueno. Los SKU que ya existen en HIOPOS se respetan. El `SKU Producto` de los opcionales se toma del producto.
+Compara nombres palabra por palabra, ignorando acentos, mayúsculas y relleno ("más", "con", "para"), y tolera faltas de ortografía. Para quedar en verde tienen que coincidir todas las palabras; si sobra una o está escrita distinto, va a Revisar. "1.5 L" y "1500 ml" son la misma medida. Las medidas ("600 g") no cuentan si HIOPOS no las tiene, pero si los dos nombres tienen medida y es distinta, no es el mismo artículo. Ante empate prefiere la familia `PEDIDOYA` y después el código más bajo; esa preferencia ordena, pero no alcanza para dar un match por bueno. Los SKU que ya existen en HIOPOS se respetan. El `SKU Producto` de los opcionales se toma del producto.
 
 Para casos que no reconoce, agregar variantes en `SINONIMOS` / `RELLENO`.
 
@@ -64,18 +64,13 @@ Para casos que no reconoce, agregar variantes en `SINONIMOS` / `RELLENO`.
 | `Para tecnicos/Matcheador.html` | La herramienta lista para usar (se genera, no editar). |
 | `CHANGELOG.md` | Versiones y novedades. |
 | `Matcheador.exe` | La misma pantalla, para abrir con doble clic sin pasar el .html: bajarlo de [Releases](https://github.com/rodrigopedettitrabajos-hub/matcheador-pedidosya/releases/latest). Se arma desde `codigo/abrir.py`. |
-| `planillas/` | Planillas de clientes para la consola y los tests. No se suben al repo y se pueden borrar cuando quieras. |
+| `planillas/` | Planillas de clientes para `test_enviados.js`. No se suben al repo y se pueden borrar cuando quieras. |
 | `docs/` | Presentación (`Presentacion Matcheador.pdf`, se genera desde `presentacion.html` imprimiéndolo con Edge/Chrome) y capturas. |
-| `codigo/matcheador.html` + `codigo/matcher.js` | Pantalla (fuente). |
+| `codigo/matcheador.html` + `codigo/matcher.js` | Pantalla (fuente) y reglas de matcheo y descarga. |
 | `codigo/empaquetar.py` | Arma `Para tecnicos/Matcheador.html` incrustando `matcher.js`, `vendor/xlsx.full.min.js` (SheetJS 0.18.5) y las novedades de `CHANGELOG.md`. Correrlo tras cada cambio. |
-| `codigo/matcheador.py` | Versión por consola, para desarrollar: `python codigo/matcheador.py` lee `planillas/Recibidos PYA/` y `planillas/Listado HIOPOS/`, escribe en `planillas/Salida/`. |
-| `codigo/test_matcheador.py` | Compara la salida contra `planillas/Enviados PYA/` (lo que se envió a mano). |
-| `codigo/test_logica.py` | Pruebas de la lógica con datos inventados: `cd codigo` y `python -m unittest test_logica`. |
-| `codigo/test_logica.js` | Los mismos casos contra `matcher.js` (lo que usa la pantalla): `node codigo/test_logica.js`. Corre solo antes de cada publicación. |
-| `codigo/test_matcher.js` | Verifica que `matcher.js` y `matcheador.py` den lo mismo. |
+| `codigo/test_enviados.js` | Compara lo que arma la herramienta contra `planillas/Enviados PYA/` (lo que se envió a mano): `node codigo/test_enviados.js`. |
+| `codigo/test_logica.js` | Pruebas del matcheo, la carga y la descarga con datos inventados: `node codigo/test_logica.js`. Corre solo en cada pull request y antes de cada publicación. |
 
-**Las reglas viven en dos lugares** (`matcher.js` y `matcheador.py`): si cambiás una, cambiá la otra y corré `node codigo/test_matcher.js`.
+Las planillas de clientes no están en el repo (`.gitignore`). Para correr `test_enviados.js`, poné una tienda de ejemplo en `planillas/Recibidos PYA/`, `planillas/Enviados PYA/` y `planillas/Listado HIOPOS/`.
 
-Las planillas de clientes no están en el repo (`.gitignore`). Para correr los tests, poné una tienda de ejemplo en `planillas/Recibidos PYA/`, `planillas/Enviados PYA/` y `planillas/Listado HIOPOS/`.
-
-Requisitos para desarrollar: Python 3 con `openpyxl`, y Node. El `.exe` lo arma GitHub en cada cambio a main (`.github/workflows/exe.yml`); a mano: `pip install pyinstaller` y `pyinstaller --onefile --noconsole --name Matcheador --add-data "Para tecnicos/Matcheador.html;." codigo/abrir.py`.
+Requisitos para desarrollar: Python 3 y Node. El `.exe` lo arma GitHub en cada cambio a main (`.github/workflows/exe.yml`); a mano: `pip install pyinstaller` y `pyinstaller --onefile --noconsole --name Matcheador --add-data "Para tecnicos/Matcheador.html;." codigo/abrir.py`.

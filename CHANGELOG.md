@@ -2,6 +2,16 @@
 
 Cada cambio que se publica suma una versión arriba de todo. La primera línea `## X.Y.Z` es la versión que muestra la app y la que se etiqueta en git.
 
+## 1.9.0 — 2026-12-23
+- Verde más confiable: solo queda en Listo si coinciden todas las palabras. Un "x6" contra "x12" o un "Pancho" contra "Poncho" ahora van a Revisar.
+- "1.5 L", "1500 ml" y "1.50 L" ahora son la misma medida. También kilos y gramos.
+- Avisa si los opcionales son de productos que no están en la otra planilla, y no les borra el SKU Producto.
+- Avisa si el listado HIOPOS viene sin códigos, en vez de quedarse quieta.
+- Corregir un opcional ya confirmado corrige todos los que tenían ese mismo código.
+- Podés soltar los archivos en cualquier parte de la pantalla. Si la planilla trae más de una hoja, se descargan todas.
+- Más rápida con cartas grandes, y muestra cuando está buscando.
+- En el celular, "Descargar planillas" queda fijo abajo y los botones son más grandes. Mejor lectura con teclado y lector de pantalla.
+
 ## 1.8.0 — 2026-12-23
 - Antes de descargar las planillas revisa que todos los códigos tengan el formato Número-Número (ej. 123-45). Si alguno no cumple, avisa cuáles y no descarga hasta corregirlos.
 - Las columnas SKU se descargan en formato texto, tal cual el código: Excel ya no convierte "2-2" en fecha.
