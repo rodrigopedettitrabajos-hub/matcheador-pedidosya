@@ -40,4 +40,21 @@ assert.deepStrictEqual(da("Torta de choclo", [...torta, ["502", "TORTA DE CHOCLO
 assert.ok(m.plano("Hamburguesa CLÁSICA").includes(m.plano("clasica")), "los buscadores ignoran acentos");
 assert.ok(m.plano("Clasica").includes(m.plano("clásica")), "también si el acento está en lo buscado");
 
-console.log(`OK: ${casos.length + 7} casos de matcher.js`);
+// Planillas sin la fila de títulos (o con algún título borrado)
+const P = ["Sección", "ID Sección", "SKU Sección", "SKU Name Sección", "Nombre", "Precio", "SKU", "SKU Name", "Descripción", "Imagen", "ID", "GTIN", "Stock", "Global Catalog ID", "Indice"];
+const p1 = ["Minutas", 11, null, null, "Alitas x6", 499, null, null, null, null, 9001, null, null, null, 1], p2 = [...p1.slice(0, 4), "7 mares", 300, "3-3", ...p1.slice(7)];
+const o1 = [null, "Salsas", null, null, null, null, 2, 801, "Mayonesa", 0, null, null, 0, "Alitas x6", 9001, 801, 1];
+const h1 = [10, 10, "ALITAS X 6", "PEDIDOYA", 499, "10-10"], h2 = [11, 11, "SIN CODIGO", "COCINA", 100, null], h3 = [12, 12, "OTRO", "COCINA", 100, null];
+const con = (filas, tipo, titulo, c, largo) => { const r = m.reconocer(filas); assert.strictEqual(r?.tipo, tipo); assert.strictEqual(r.filas[0].map(x => String(x).trim()).indexOf(titulo), c); assert.strictEqual(r.filas.length, largo); };
+con([P, p1], "productos", "SKU", 6, 2);
+con([p1, p2], "productos", "SKU", 6, 3);
+con([[null, null], p1], "productos", "SKU", 6, 2);
+con([P.map(t => t === "SKU" ? null : t), p1], "productos", "SKU", 6, 2);
+con([o1], "opcionales", "ID Producto", 14, 2);
+con([h1, h2, h3], "hiopos", "Cód. PedidosYa", 5, 4);
+assert.strictEqual(m.prepararHiopos(m.reconocer([h1, h2, h3]).filas)[0].cod, "10-10");
+assert.strictEqual(m.reconocer([p1.filter((_, i) => i !== 7)]), null, "columnas corridas: mejor avisar que escribir el SKU en otra columna");
+assert.strictEqual(m.reconocer([]), null);
+assert.strictEqual(m.reconocer([["cualquier", "cosa"]]), null);
+
+console.log(`OK: ${casos.length + 17} casos de matcher.js`);

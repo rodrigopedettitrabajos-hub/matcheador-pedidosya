@@ -10,7 +10,7 @@ La presentación completa está en [`docs/Presentacion Matcheador.pdf`](docs/Pre
 
 ### 1. Soltá las planillas
 
-Arrastrá las tres planillas a la pantalla (o hacé clic para elegirlas): `productos-XXXX.xlsx` y `opcionales-XXXX.xlsx` que manda PedidosYa, y el listado exportado de HIOPOS. Reconoce cuál es cuál por su contenido, no por el nombre del archivo.
+Arrastrá las tres planillas a la pantalla (o hacé clic para elegirlas): `productos-XXXX.xlsx` y `opcionales-XXXX.xlsx` que manda PedidosYa, y el listado exportado de HIOPOS. Reconoce cuál es cuál por su contenido, no por el nombre del archivo. También sirven sin la fila de títulos, si las columnas están en el orden original: los títulos se agregan solos en la descarga.
 
 ![Carga de planillas](docs/img/carga.jpg)
 

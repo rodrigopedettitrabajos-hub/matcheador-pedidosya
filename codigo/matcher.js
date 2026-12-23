@@ -73,4 +73,43 @@ function prepararHiopos(filas) {
     precio: r[iPre], tokens: normalizar(r[iNom]) }));
 }
 
-if (typeof module !== "undefined") module.exports = { plano, normalizar, similitud, buscar, ranking, prepararHiopos };
+/* ---------- Qué planilla es ---------- */
+// Títulos en el orden en que exportan PedidosYa y HIOPOS (las dos primeras de HIOPOS no se usan)
+const TITULOS = {
+  productos: ["Sección", "ID Sección", "SKU Sección", "SKU Name Sección", "Nombre", "Precio", "SKU", "SKU Name", "Descripción", "Imagen",
+    "ID", "GTIN", "Stock", "Global Catalog ID", "Indice"],
+  opcionales: ["SKU Producto", "Grupo de opciones", "SKU Grupo de opciones", "SKU Nombre Grupo de opciones", "Cantidad Grupo de opciones",
+    "Cantidad mínima Grupo de opciones", "Cantidad máxima Grupo de opciones", "ID Opción", "Nombre Opción", "Precio", "SKU", "SKU Nombre",
+    "Modifica precio", "Nombre Producto", " ID Producto", "IS ID Opción", "Indice"],
+  hiopos: ["", "", "Artículo", "Familia", "Precio", "Cód. PedidosYa"],
+};
+const NECESARIOS = { hiopos: ["Cód. PedidosYa", "Artículo"], opcionales: ["Nombre Opción", "SKU", "SKU Producto", "ID Producto"], productos: ["Sección", "Nombre", "SKU", "ID"] };
+// Sin títulos: qué tiene que haber en cada posición. Los SKU suelen venir vacíos, así que solo se ubican si el resto está en su lugar.
+const LETRAS = /\p{L}/u, NUMERO = /^\d+([.,]\d+)?$/, CODIGO = /^\d+\s*-\s*\d+$/;
+const FORMA = {
+  productos: { 0: LETRAS, 4: LETRAS, 5: NUMERO, 10: NUMERO },
+  opcionales: { 1: LETRAS, 7: NUMERO, 8: LETRAS, 13: LETRAS, 14: NUMERO },
+  hiopos: { 0: NUMERO, 2: LETRAS, 3: LETRAS, 5: CODIGO },
+};
+
+/** Devuelve { tipo, filas } con los títulos en filas[0] (los agrega si faltan), o null si no reconoce la planilla. */
+function reconocer(filas) {
+  const texto = v => String(v ?? "").trim();
+  filas = filas.slice(Math.max(0, filas.findIndex(r => r.some(texto))));
+  const cab = Array.from(filas[0] || [], texto);
+  const completa = Object.keys(NECESARIOS).find(t => NECESARIOS[t].every(n => cab.includes(n)));
+  if (completa) return { tipo: completa, filas };
+
+  for (const [tipo, forma] of Object.entries(FORMA)) {
+    const titulos = TITULOS[tipo], conCab = cab.some(c => c && titulos.some(t => t.trim() === c));
+    const datos = conCab ? filas.slice(1) : filas;
+    const calza = Object.entries(forma).every(([c, re]) => {
+      const vals = datos.map(r => texto(r[c])).filter(Boolean);
+      return vals.filter(v => re.test(v)).length > vals.length / 2;
+    });
+    if (calza) return { tipo, filas: [[...titulos], ...datos] };
+  }
+  return null;
+}
+
+if (typeof module !== "undefined") module.exports = { plano, normalizar, similitud, buscar, ranking, prepararHiopos, reconocer };

@@ -2,6 +2,9 @@
 
 Cada cambio que se publica suma una versión arriba de todo. La primera línea `## X.Y.Z` es la versión que muestra la app y la que se etiqueta en git.
 
+## 1.7.0 — 2026-12-23
+- Acepta las tres planillas aunque les falte la fila de títulos, si las columnas están en el orden original. Al descargar, los títulos se agregan solos.
+
 ## 1.6.0 — 2026-12-23
 - Si recargás o cerrás sin descargar, avisa antes de perder lo que confirmaste.
 - "Dejar sin código" queda como decisión tuya (violeta) y ya no cuenta como pendiente.
