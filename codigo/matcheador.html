@@ -152,7 +152,7 @@ dialog::backdrop { background: rgba(43, 15, 58, .45); }
     <button class="btn btn-blanco" id="descargar" hidden>Descargar planillas</button>
     <details class="novedades ayuda" id="ayuda"><summary>¿Cómo funciona?</summary><div>
       <button type="button" class="ampliar" id="ampliar" aria-pressed="false">⤢ Ampliar</button>
-      <h3>1. Soltá las planillas</h3><p>Arrastrá las tres juntas: <b>productos</b> y <b>opcionales</b> de PedidosYa, y el <b>listado de HIOPOS</b>. Las reconoce por su contenido, no por el nombre. No se suben a ningún lado.</p><img src="../docs/img/carga.jpg" alt="Pantalla de carga">
+      <h3>1. Soltá las planillas</h3><p>Arrastrá las tres juntas: <b>productos</b> y <b>opcionales</b> de PedidosYa, y el <b>listado de HIOPOS</b>. Las reconoce por su contenido, no por el nombre, y también sirven sin la fila de títulos. No se suben a ningún lado.</p><img src="../docs/img/carga.jpg" alt="Pantalla de carga">
       <h3>2. Revisá por colores</h3><ul>
         <li><b>Verde · Listo:</b> match seguro, no hay que tocar nada.</li>
         <li><b>Amarillo · Revisar:</b> hay más de un candidato, tocá Confirmar o Cambiar.</li>
@@ -220,24 +220,17 @@ let sinDescargar = false;       // hay decisiones que se perderían al cerrar o 
 let repetidas = new Map();      // nombre de opción -> cuántas filas sin confirmar lo comparten
 
 /* ---------- Carga ---------- */
-function tipoDe(filas) {
-  const cab = (filas[0] || []).map(c => String(c ?? "").trim());
-  if (cab.includes("Cód. PedidosYa")) return "hiopos";
-  if (cab.includes("Nombre Opción")) return "opcionales";
-  if (cab.includes("Sección") && cab.includes("SKU")) return "productos";
-  return null;
-}
-
 async function leer(files) {
   $("#error").textContent = "";
   for (const f of files) {
     try {
       const wb = XLSX.read(await f.arrayBuffer());
       const hoja = wb.SheetNames[0];
-      const filas = XLSX.utils.sheet_to_json(wb.Sheets[hoja], { header: 1, defval: null, raw: true });
-      const tipo = tipoDe(filas);
-      if (!tipo) { $("#error").textContent = `No reconozco "${f.name}". Tiene que ser la planilla de productos, la de opcionales o el listado HIOPOS.`; continue; }
-      archivos[tipo] = { nombre: f.name, hoja, filas };
+      const ws = wb.Sheets[hoja], fin = (ws["!ref"] || "A1").split(":").pop();
+      // Desde A1: sin títulos, la primera columna de opcionales (SKU Producto) está vacía y se saltearía
+      const r = reconocer(XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true, range: `A1:${fin}` }));
+      if (!r) { $("#error").textContent = `No reconozco "${f.name}". Tiene que ser la planilla de productos, la de opcionales o el listado HIOPOS. Si no tiene títulos, las columnas tienen que estar en el orden original.`; continue; }
+      archivos[r.tipo] = { nombre: f.name, hoja, filas: r.filas };
     } catch (e) {
       $("#error").textContent = `No pude abrir "${f.name}": ${e.message}`;
     }
