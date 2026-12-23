@@ -2,6 +2,15 @@
 
 Cada cambio que se publica suma una versión arriba de todo. La primera línea `## X.Y.Z` es la versión que muestra la app y la que se etiqueta en git.
 
+## 1.6.0 — 2026-12-23
+- Si recargás o cerrás sin descargar, avisa antes de perder lo que confirmaste.
+- "Dejar sin código" queda como decisión tuya (violeta) y ya no cuenta como pendiente.
+- En Opcionales, el botón dice cuántas filas confirma: "Confirmar las 8".
+- Los buscadores encuentran con o sin acentos.
+- Botón "Otra tienda" para empezar de nuevo.
+- Se lee mejor: más contraste y botones más visibles. Con el teclado ya no se pierde el lugar.
+- "Novedades" y "¿Cómo funciona?" se cierran con Escape o tocando afuera. En el celular, el encabezado ocupa menos.
+
 ## 1.5.2 — 2026-11-26
 - Ícono propio en rojo PedidosYa: se ve en la pestaña del navegador y en `Matcheador.exe`.
 
