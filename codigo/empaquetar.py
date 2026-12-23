@@ -25,7 +25,7 @@ def novedades():
             version = version or linea[3:].split()[0]
             partes.append(("</ul>" if len(partes) else "") + f"<h3>{h.escape(linea[3:])}</h3><ul>")
         elif linea.startswith("- ") and partes:
-            partes.append(f"<li>{h.escape(linea[2:])}</li>")
+            partes.append("<li>" + re.sub(r"`([^`]+)`", r"<code>\1</code>", h.escape(linea[2:])) + "</li>")
     assert version, "CHANGELOG.md no tiene ninguna versión '## X.Y.Z'"
     return version, f'<details class="novedades"><summary>v{version} · Novedades</summary><div>{"".join(partes)}</ul></div></details>'
 

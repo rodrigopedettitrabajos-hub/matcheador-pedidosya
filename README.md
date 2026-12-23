@@ -23,7 +23,7 @@ En la pestaña **Productos** se ve el menú como lo ve el cliente: cada producto
 | Verde | Listo | Match seguro, no hay que tocar nada. |
 | Amarillo | Revisar | Hay más de un candidato parecido: mirá y tocá **Confirmar** o **Cambiar**. |
 | Rojo | Sin match | No hay nada parecido en HIOPOS: tocá **Elegir**, o dejalo sin código y crealo en HIOPOS. |
-| Violeta | Confirmado | Lo elegiste o confirmaste vos. |
+| Violeta | Confirmado | Lo elegiste o confirmaste vos, o decidiste dejarlo sin código. |
 
 Solo hay que detenerse en lo amarillo y lo rojo.
 

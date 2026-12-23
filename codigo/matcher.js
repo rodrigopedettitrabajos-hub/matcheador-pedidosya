@@ -5,6 +5,9 @@ const SINONIMOS = { BROASTER: "BROSTER", MUZLO: "MUSLO", MARIANADA: "MARINADA", 
   COCAS: "COCA", COKBO: "COMBO", DOS: "2", TRES: "3" };
 const RELLENO = new Set(["MAS", "Y", "CON", "DE", "LA", "EL", "O", "X", "PARA", "COLA", "ORIGINAL", "ML", "PERSONAS", "PERSONS"]);
 
+// Para los buscadores: sin acentos ni mayúsculas
+const plano = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 function normalizar(texto) {
   let t = String(texto ?? "").normalize("NFKD").replace(/[^\x00-\x7F]/g, "").toUpperCase();
   // Medidas aparte, como "=600": si las dos tienen y no coinciden, no es el mismo artículo
@@ -70,4 +73,4 @@ function prepararHiopos(filas) {
     precio: r[iPre], tokens: normalizar(r[iNom]) }));
 }
 
-if (typeof module !== "undefined") module.exports = { normalizar, similitud, buscar, ranking, prepararHiopos };
+if (typeof module !== "undefined") module.exports = { plano, normalizar, similitud, buscar, ranking, prepararHiopos };
