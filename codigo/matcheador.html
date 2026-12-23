@@ -44,7 +44,7 @@ header { background: var(--rojo); color: #fff; position: sticky; top: 0; z-index
 .ayuda.grande > div { position: fixed; inset: 0; width: auto; max-height: none; border-radius: 0; font-size: 20px; line-height: 1.6; padding: 24px max(24px, calc(50vw - 460px)) 48px; z-index: 50; }
 .ayuda.grande h3 { font-size: 26px; margin: 32px 0 10px; }
 .ayuda.grande .ampliar { float: none; display: block; margin: 0 0 0 auto; font-size: 16px; padding: 8px 18px; }
-.btn { border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 700; cursor: pointer; }
+.btn { border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .btn-blanco { background: #fff; color: var(--rojo); }
 .btn-blanco:hover { background: #FFE3EC; }
 .btn-rojo { background: var(--rojo); color: #fff; }
@@ -57,7 +57,7 @@ main { max-width: 920px; margin: auto; padding: 16px; }
 .carga { margin: 48px auto; max-width: 620px; text-align: center; }
 .carga h2 { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; font-weight: 800; margin: 0 0 12px; letter-spacing: -.02em; }
 .carga p { color: var(--gris); margin: 0 0 28px; }
-.zona { display: block; border: 2.5px dashed #F3A6C1; background: #fff; border-radius: 24px; padding: 40px 20px; cursor: pointer; }
+.zona { display: block; border: 2.5px dashed #D9457A; background: #fff; border-radius: 24px; padding: 40px 20px; cursor: pointer; }
 .zona:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 2px; }
 .zona.encima { border-color: var(--rojo); background: #FFF0F5; }
 .zona strong { display: block; font-size: 18px; margin-bottom: 4px; }
@@ -66,18 +66,21 @@ main { max-width: 920px; margin: auto; padding: 16px; }
 .archivos li { background: #fff; border-radius: 14px; padding: 10px 14px; display: flex; justify-content: space-between; gap: 12px; }
 .archivos .falta { color: var(--gris); }
 .archivos .esta { color: var(--ok); font-weight: 600; }
+#app { outline: 0; }
+.aviso { background: var(--rev-bg); color: var(--rev); font-weight: 600; border-radius: 14px; padding: 12px 16px; margin: 0 0 16px; }
+.buscando { font-weight: 600; margin-top: 16px; }
 .error { color: var(--sin); font-weight: 600; margin-top: 16px; }
 
 /* Controles */
 .controles { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
 .pestanas { display: flex; background: #fff; border-radius: 999px; padding: 4px; }
 .pestanas button { border: 0; background: none; border-radius: 999px; padding: 8px 16px; font-weight: 700; cursor: pointer; color: var(--gris); }
-.pestanas button[aria-selected="true"] { background: var(--tinta); color: #fff; }
+.pestanas button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
 .filtros { display: flex; gap: 6px; flex-wrap: wrap; }
 .filtros button { border: 1.5px solid var(--linea); background: #fff; border-radius: 999px; padding: 6px 12px; cursor: pointer; font-weight: 600; }
 .filtros button[aria-pressed="true"] { border-color: var(--tinta); }
 .filtros .n { font-variant-numeric: tabular-nums; margin-left: 4px; color: var(--gris); }
-.buscador { flex: 1; min-width: 180px; border: 1.5px solid var(--linea); border-radius: 999px; padding: 8px 16px; background: #fff; }
+.buscador { flex: 1; min-width: 180px; border: 1.5px solid var(--gris); border-radius: 999px; padding: 8px 16px; background: #fff; }
 
 /* Menú */
 .seccion { font-size: 22px; font-weight: 800; margin: 28px 0 10px; letter-spacing: -.01em; }
@@ -113,7 +116,6 @@ main { max-width: 920px; margin: auto; padding: 16px; }
 .opcion .ticket::before, .opcion .ticket::after { display: none; }
 .opcion-nombre { font-weight: 600; padding: 10px 16px 6px; }
 .opcion-nombre span { color: var(--gris); font-weight: 400; }
-.heredado { color: var(--gris); font-size: 13px; padding: 0 16px 8px; }
 .vacio { text-align: center; color: var(--gris); padding: 48px 0; }
 
 /* Selector */
@@ -132,9 +134,17 @@ dialog::backdrop { background: rgba(43, 15, 58, .45); }
 @media (max-width: 560px) {
   .item img { width: 72px; height: 72px; }
   .acciones { width: 100%; }
+  .ayuda { margin-left: auto; }  /* el panel se abre hacia la izquierda */
   .barra { padding: 10px 16px; gap: 8px 16px; }
-  /* Con la tienda cargada, al bajar queda fija solo la fila de botones */
-  header:has(#descargar:not([hidden])) { top: -66px; }
+  /* Con la tienda cargada, el encabezado se va al bajar y queda fijo solo el botón de descarga, abajo */
+  html:has(#descargar:not([hidden])) { scroll-padding: 16px 0 84px; }
+  body:has(#descargar:not([hidden])) { padding-bottom: 76px; }
+  header:has(#descargar:not([hidden])) { position: static; }
+  #descargar { position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 5; background: var(--rojo); color: #fff; box-shadow: 0 4px 16px rgba(43, 15, 58, .35); }
+}
+@media (pointer: coarse) {
+  .btn, .acciones .btn, .pestanas button, .filtros button, .buscador, .ayuda .ampliar { min-height: 44px; }
+  .novedades summary { padding-block: 13px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .ticket.recien { animation: marca .6s ease-out; }
@@ -155,7 +165,7 @@ dialog::backdrop { background: rgba(43, 15, 58, .45); }
       <h3>1. Soltá las planillas</h3><p>Arrastrá las tres juntas: <b>productos</b> y <b>opcionales</b> de PedidosYa, y el <b>listado de HIOPOS</b>. Las reconoce por su contenido, no por el nombre, y también sirven sin la fila de títulos. No se suben a ningún lado.</p><img src="../docs/img/carga.jpg" alt="Pantalla de carga">
       <h3>2. Revisá por colores</h3><ul>
         <li><b>Verde · Listo:</b> match seguro, no hay que tocar nada.</li>
-        <li><b>Amarillo · Revisar:</b> hay más de un candidato, tocá Confirmar o Cambiar.</li>
+        <li><b>Amarillo · Revisar:</b> hay más de un candidato o el nombre no es igual del todo, tocá Confirmar o Cambiar.</li>
         <li><b>Rojo · Sin match:</b> no hay nada parecido en HIOPOS. Se recomienda crearlo en HIOPOS e importar las planillas nuevamente.</li>
         <li><b>Violeta · Confirmado:</b> lo elegiste o confirmaste vos.</li></ul>
       <p>Solo hay que detenerse en lo amarillo y lo rojo.</p><img src="../docs/img/productos.jpg" alt="Pestaña Productos">
@@ -175,14 +185,16 @@ dialog::backdrop { background: rgba(43, 15, 58, .45); }
       <input type="file" id="archivo" multiple accept=".xlsx,.xls">
     </label>
     <ul class="archivos" id="estadoArchivos"></ul>
+    <div class="buscando" id="buscando" role="status"></div>
     <div class="error" id="error" role="alert"></div>
   </section>
 
-  <section id="app" hidden>
+  <section id="app" tabindex="-1" aria-label="Menú cruzado con HIOPOS" hidden>
+    <p class="aviso" id="aviso" role="status" hidden></p>
     <div class="controles">
-      <div class="pestanas" role="tablist">
-        <button role="tab" aria-selected="true" data-vista="productos">Productos</button>
-        <button role="tab" aria-selected="false" data-vista="opcionales">Opcionales</button>
+      <div class="pestanas" role="group" aria-label="Qué planilla ver">
+        <button aria-pressed="true" data-vista="productos">Productos</button>
+        <button aria-pressed="false" data-vista="opcionales">Opcionales</button>
       </div>
       <div class="filtros" id="filtros"></div>
       <input class="buscador" id="buscar" type="search" placeholder="Buscar por nombre o código" aria-label="Buscar por nombre o código">
@@ -208,13 +220,16 @@ dialog::backdrop { background: rgba(43, 15, 58, .45); }
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const plata = n => n === null || n === "" || n === undefined ? "" : "$ " + Number(n).toLocaleString("es-UY");
-const LEYENDA = "Se recomienda crearlo en HIOPOS e importar las planillas nuevamente.";
+const plata = n => {
+  if (n === null || n === "" || n === undefined) return "";
+  const v = Number(String(n).replace(",", "."));  // el precio puede venir como texto: "12,50"
+  return "$ " + (isNaN(v) ? esc(n) : v.toLocaleString("es-UY"));
+};
 const ETIQUETA = { ok: "Listo", revisar: "Revisar", "sin match": "Sin match", manual: "Confirmado" };
 const CLASE = { ok: "ok", revisar: "revisar", "sin match": "sin", manual: "manual" };
 
-const archivos = {};            // productos / opcionales / hiopos -> { nombre, hoja, filas }
-let hiopos = [], porCod = {}, prods = [], opcs = [];
+const archivos = {};            // productos / opcionales / hiopos -> { nombre, tipo, hoja, filas, wb }
+let hiopos = [], porCod = {}, prods = [], opcs = [], porId = new Map();
 let vista = "productos", filtro = "todos", texto = "", editando = null, recien = null;
 let sinDescargar = false;       // hay decisiones que se perderían al cerrar o recargar
 let repetidas = new Map();      // nombre de opción -> cuántas filas sin confirmar lo comparten
@@ -224,19 +239,19 @@ async function leer(files) {
   $("#error").textContent = "";
   for (const f of files) {
     try {
-      const wb = XLSX.read(await f.arrayBuffer());
-      const hoja = wb.SheetNames[0];
-      const ws = wb.Sheets[hoja], fin = (ws["!ref"] || "A1").split(":").pop();
-      // Desde A1: sin títulos, la primera columna de opcionales (SKU Producto) está vacía y se saltearía
-      const r = reconocer(XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true, range: `A1:${fin}` }));
+      const r = abrir(XLSX, await f.arrayBuffer());
       if (!r) { $("#error").textContent = `No reconozco "${f.name}". Tiene que ser la planilla de productos, la de opcionales o el listado HIOPOS. Si no tiene títulos, las columnas tienen que estar en el orden original.`; continue; }
-      archivos[r.tipo] = { nombre: f.name, hoja, filas: r.filas };
+      archivos[r.tipo] = { ...r, nombre: f.name };
     } catch (e) {
       $("#error").textContent = `No pude abrir "${f.name}": ${e.message}`;
     }
   }
   pintarArchivos();
-  if (archivos.productos && archivos.opcionales && archivos.hiopos) arrancar();
+  if (!archivos.productos || !archivos.opcionales || !archivos.hiopos) return;
+  $("#buscando").textContent = "Buscando coincidencias…";
+  await new Promise(r => setTimeout(r, 50));  // que el aviso se llegue a ver antes de ponerse a buscar
+  arrancar();
+  $("#buscando").textContent = "";
 }
 
 function pintarArchivos() {
@@ -244,50 +259,27 @@ function pintarArchivos() {
     .map(([k, t]) => `<li><span>${t}</span>${archivos[k] ? `<span class="esta">${esc(archivos[k].nombre)}</span>` : `<span class="falta">Falta</span>`}</li>`).join("");
 }
 
-const col = (filas, nombre) => filas[0].findIndex(c => String(c ?? "").trim() === nombre);
-
 function arrancar() {
   try {
-    hiopos = prepararHiopos(archivos.hiopos.filas);
+    ({ hiopos, porCod, prods, opcs, porId } = cruzar(archivos));
   } catch (e) { $("#error").textContent = e.message; return; }
-  porCod = Object.fromEntries(hiopos.map(h => [h.cod, h]));
-  yaBuscados.clear();
 
-  const P = archivos.productos.filas, c = n => col(P, n);
-  prods = P.slice(1).map((r, i) => ({ fila: i + 1, r })).filter(x => x.r[c("Nombre")]).map(({ fila, r }) => ({
-    fila, seccion: r[c("Sección")], nombre: r[c("Nombre")], desc: r[c("Descripción")], precio: r[c("Precio")],
-    img: r[c("Imagen")], id: r[c("ID")], ...inicial(r[c("SKU")], r[c("Nombre")]) }));
-
-  const O = archivos.opcionales.filas, o = n => col(O, n);
-  opcs = O.slice(1).map((r, i) => ({ fila: i + 1, r })).filter(x => x.r[o("Nombre Opción")]).map(({ fila, r }) => ({
-    fila, nombre: r[o("Nombre Opción")], grupo: r[o("Grupo de opciones")], min: r[o("Cantidad mínima Grupo de opciones")],
-    max: r[o("Cantidad máxima Grupo de opciones")], precio: r[o("Precio")], idProd: r[o("ID Producto")],
-    nombreProd: r[o("Nombre Producto")], ...inicial(r[o("SKU")], r[o("Nombre Opción")]) }));
-
+  const sueltos = opcs.filter(o => !porId.has(o.idProd)).length;
+  $("#aviso").hidden = !sueltos;
+  $("#aviso").textContent = `${sueltos} de ${opcs.length} opcionales son de productos que no están en la planilla de productos. ¿Las dos planillas son de la misma tienda? Si descargás igual, su SKU Producto queda como vino.`;
   const tienda = (archivos.productos.nombre.match(/\d{4,}/) || [])[0];
   $("#tienda").textContent = tienda ? `Tienda ${tienda}` : "";
   $("#carga").hidden = true; $("#app").hidden = false; $("#descargar").hidden = false;
   pintar();
-}
-
-const yaBuscados = new Map();   // la misma opción repetida en muchos productos se busca una sola vez
-function inicial(actual, nombre) {
-  const a = actual ? String(actual).trim() : "";
-  if (porCod[a]) return { cod: a, estado: "ok", previo: null };
-  if (!yaBuscados.has(nombre)) yaBuscados.set(nombre, buscar(nombre, hiopos));
-  const r = yaBuscados.get(nombre);
-  return { cod: r.cod, estado: r.estado, previo: a || null };
+  $("#app").focus({ preventScroll: true });
 }
 
 /* ---------- Vista ---------- */
-const prodDe = id => prods.find(p => p.id === id);
-const estadoOpc = o => o.estado;
 function coincide(x) {
   const h = porCod[x.cod];
   const t = plano(texto);
   const pasaTexto = !t || [x.nombre, x.cod, h?.nombre, x.nombreProd, x.seccion].some(v => plano(v).includes(t));
-  const est = vista === "opcionales" ? estadoOpc(x) : x.estado;
-  return pasaTexto && (filtro === "todos" || est === filtro);
+  return pasaTexto && (filtro === "todos" || x.estado === filtro);
 }
 
 function ticket(x, clave, soloLectura) {
@@ -337,11 +329,11 @@ function dibujar() {
     const porProd = new Map();
     for (const o of visibles) (porProd.get(o.idProd) || porProd.set(o.idProd, []).get(o.idProd)).push(o);
     for (const [id, lista] of porProd) {
-      const p = prodDe(id);
-      html += `<article class="item"><div class="item-cuerpo"><div class="item-texto"><h3>${esc(lista[0].nombreProd)}</h3></div>
+      const p = porId.get(id);
+      html += `<article class="item"><div class="item-cuerpo"><div class="item-texto"><h3>${esc(lista[0].nombreProd)}</h3>
+        <p>${p ? "El código del producto se toma de la pestaña Productos." : "Este producto no está en la planilla de productos: su SKU Producto queda como vino."}</p></div>
         ${p?.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
-        <p class="heredado">El código del producto se toma de la pestaña Productos.</p>
-        ${ticket(p || { cod: null, estado: "sin match" }, "", true)}`;
+        ${p ? ticket(p, "", true) : ""}`;
       let grupo = null;
       for (const o of lista) {
         if (o.grupo !== grupo) {
@@ -365,7 +357,7 @@ const itemDe = clave => clave[0] === "p" ? prods.find(p => p.fila == clave.slice
 function asignar(clave, cod) {
   const x = itemDe(clave);
   const mismos = clave[0] === "o"   // la misma opción repetida en varios productos se resuelve de una vez
-    ? opcs.filter(o => o === x || (o.estado !== "manual" && plano(o.nombre).trim() === plano(x.nombre).trim()))
+    ? juntoCon(x, opcs)
     : [x];
   for (const o of mismos) { o.cod = cod; o.estado = "manual"; }
   sinDescargar = true;
@@ -379,7 +371,7 @@ function abrirSelector(clave) {
   editando = clave;
   const x = itemDe(clave);
   rankingActual = ranking(x.nombre, hiopos);
-  $("#selNombre").textContent = `Para "${x.nombre}"` + (clave[0] === "o" ? ". Se aplica a todas las opciones con este nombre que no confirmaste." : "");
+  $("#selNombre").textContent = `Para "${x.nombre}"` + (clave[0] === "o" ? ". Se aplica a todas las opciones con este nombre, salvo las que confirmaste con otro código." : "");
   $("#selBuscar").value = "";
   pintarSelector();
   $("#selector").showModal();
@@ -400,40 +392,31 @@ function descargar() {
   if (malos.length) return alert(`No se descarga: estos códigos no tienen el formato Número-Número (ej. 123-45). Corregilos y volvé a descargar.\n\n${malos.join("\n")}`);
   const pendientes = [...prods, ...opcs].filter(x => x.estado === "revisar" || x.estado === "sin match").length;
   if (pendientes && !confirm(`Quedan ${pendientes} filas para revisar o sin match. ¿Descargar igual?`)) return;
-  const P = archivos.productos.filas.map(r => [...r]), cP = col(P, "SKU");
-  for (const p of prods) P[p.fila][cP] = p.cod;
-  const O = archivos.opcionales.filas.map(r => [...r]), cSP = col(O, "SKU Producto"), cS = col(O, "SKU");
-  for (const o of opcs) { O[o.fila][cSP] = prodDe(o.idProd)?.cod ?? null; O[o.fila][cS] = o.cod; }
-  // Celdas sin código: comentario con la leyenda, para que se vea también en la planilla descargada
-  const sinCod = [...prods.filter(p => !p.cod).map(p => [P, p.fila, cP]), ...opcs.flatMap(o => [
-    ...(o.cod ? [] : [[O, o.fila, cS]]), ...(prodDe(o.idProd)?.cod ? [] : [[O, o.fila, cSP]])])];
-  for (const [filas, a] of [[P, archivos.productos], [O, archivos.opcionales]]) {
-    const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(filas);
-    // SKU como texto ("@"): así Excel no convierte "2-2" en fecha
-    for (const c of filas === P ? [cP] : [cSP, cS]) for (let r = 1; r < filas.length; r++) {
-      const ref = XLSX.utils.encode_cell({ r, c });
-      if (ws[ref]) ws[ref] = { t: "s", v: String(ws[ref].v), z: "@" };
-    }
-    for (const [f, r, c] of sinCod) if (f === filas) ws[XLSX.utils.encode_cell({ r, c })] = { t: "z", c: [{ a: "Matcheador", t: `Sin artículo de HIOPOS. ${LEYENDA}` }] };
-    XLSX.utils.book_append_sheet(wb, ws, a.hoja);
-    XLSX.writeFile(wb, a.nombre.replace(/\.xls$/i, ".xlsx"));
-  }
+  for (const { nombre, wb } of armar(XLSX, archivos, { prods, opcs, porId })) XLSX.writeFile(wb, nombre);
   sinDescargar = false;
 }
 
 /* ---------- Eventos ---------- */
 const zona = $("#zona");
-$("#archivo").addEventListener("change", e => leer(e.target.files));
-["dragenter", "dragover"].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.add("encima"); }));
-["dragleave", "drop"].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.remove("encima"); }));
-zona.addEventListener("drop", e => leer(e.dataTransfer.files));
+$("#archivo").addEventListener("change", e => { const f = [...e.target.files]; e.target.value = ""; leer(f); });  // vacío: se puede volver a elegir el mismo
+// En toda la página: si se suelta afuera del recuadro, que no lo abra el navegador
+const conArchivos = e => e.dataTransfer?.types.includes("Files");
+["dragenter", "dragover"].forEach(ev => document.addEventListener(ev, e => { if (conArchivos(e)) { e.preventDefault(); zona.classList.add("encima"); } }));
+document.addEventListener("dragleave", e => { if (!e.relatedTarget) zona.classList.remove("encima"); });
+document.addEventListener("drop", e => {
+  if (!conArchivos(e)) return;
+  e.preventDefault();
+  zona.classList.remove("encima");
+  if (!$("#carga").hidden) leer([...e.dataTransfer.files]);
+});
 document.querySelectorAll("[data-vista]").forEach(b => b.addEventListener("click", () => {
   vista = b.dataset.vista;
-  document.querySelectorAll("[data-vista]").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("[data-vista]").forEach(x => x.setAttribute("aria-pressed", x === b));
   pintar();
 }));
 $("#filtros").addEventListener("click", e => { const b = e.target.closest("[data-filtro]"); if (b) { filtro = b.dataset.filtro; pintar(); } });
-$("#buscar").addEventListener("input", e => { texto = e.target.value; pintar(); });
+let espera;
+$("#buscar").addEventListener("input", e => { texto = e.target.value; clearTimeout(espera); espera = setTimeout(pintar, 200); });
 $("#lista").addEventListener("click", e => {
   const c = e.target.closest("[data-cambiar]"), k = e.target.closest("[data-confirmar]");
   if (c) abrirSelector(c.dataset.cambiar);
