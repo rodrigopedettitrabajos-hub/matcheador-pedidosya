@@ -4,6 +4,7 @@ Cada cambio que se publica suma una versión arriba de todo. La primera línea `
 
 ## 1.7.0 — 2026-12-23
 - Acepta las tres planillas aunque les falte la fila de títulos, si las columnas están en el orden original. Al descargar, los títulos se agregan solos.
+- Listado HIOPOS con varias tarifas: cada artículo aparece una sola vez en vez de una por tarifa. Si el precio cambia según la tarifa, no se muestra.
 
 ## 1.6.0 — 2026-12-23
 - Si recargás o cerrás sin descargar, avisa antes de perder lo que confirmaste.

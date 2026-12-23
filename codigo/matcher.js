@@ -68,20 +68,26 @@ function prepararHiopos(filas) {
   const cab = filas[0].map(c => String(c ?? "").trim());
   const iCod = cab.indexOf("Cód. PedidosYa"), iNom = cab.indexOf("Artículo"), iFam = cab.indexOf("Familia"), iPre = cab.indexOf("Precio");
   if (iCod < 0 || iNom < 0) throw new Error("El listado HIOPOS no tiene las columnas 'Artículo' y 'Cód. PedidosYa'.");
-  return filas.slice(1).filter(r => r[iCod]).map(r => ({
-    cod: String(r[iCod]).trim(), nombre: String(r[iNom] ?? "").trim(), familia: r[iFam] || "",
-    precio: r[iPre], tokens: normalizar(r[iNom]) }));
+  // Con varias tarifas el mismo artículo viene una vez por tarifa: queda uno solo, y sin precio si no coinciden
+  const unicos = new Map();
+  for (const r of filas.slice(1)) {
+    if (!r[iCod]) continue;
+    const cod = String(r[iCod]).trim(), nombre = String(r[iNom] ?? "").trim(), clave = cod + "|" + nombre, ya = unicos.get(clave);
+    if (!ya) unicos.set(clave, { cod, nombre, familia: r[iFam] || "", precio: r[iPre], tokens: normalizar(nombre) });
+    else if (ya.precio !== r[iPre]) ya.precio = null;
+  }
+  return [...unicos.values()];
 }
 
 /* ---------- Qué planilla es ---------- */
-// Títulos en el orden en que exportan PedidosYa y HIOPOS (las dos primeras de HIOPOS no se usan)
+// Títulos en el orden en que exportan PedidosYa y HIOPOS 
 const TITULOS = {
   productos: ["Sección", "ID Sección", "SKU Sección", "SKU Name Sección", "Nombre", "Precio", "SKU", "SKU Name", "Descripción", "Imagen",
     "ID", "GTIN", "Stock", "Global Catalog ID", "Indice"],
   opcionales: ["SKU Producto", "Grupo de opciones", "SKU Grupo de opciones", "SKU Nombre Grupo de opciones", "Cantidad Grupo de opciones",
     "Cantidad mínima Grupo de opciones", "Cantidad máxima Grupo de opciones", "ID Opción", "Nombre Opción", "Precio", "SKU", "SKU Nombre",
     "Modifica precio", "Nombre Producto", " ID Producto", "IS ID Opción", "Indice"],
-  hiopos: ["", "", "Artículo", "Familia", "Precio", "Cód. PedidosYa"],
+  hiopos: ["Artículo", "Familia", "Precio", "Cód. PedidosYa"],  // juntas; antes puede traer otras, como la tarifa
 };
 const NECESARIOS = { hiopos: ["Cód. PedidosYa", "Artículo"], opcionales: ["Nombre Opción", "SKU", "SKU Producto", "ID Producto"], productos: ["Sección", "Nombre", "SKU", "ID"] };
 // Sin títulos: qué tiene que haber en cada posición. Los SKU suelen venir vacíos, así que solo se ubican si el resto está en su lugar.
@@ -89,7 +95,7 @@ const LETRAS = /\p{L}/u, NUMERO = /^\d+([.,]\d+)?$/, CODIGO = /^\d+\s*-\s*\d+$/;
 const FORMA = {
   productos: { 0: LETRAS, 4: LETRAS, 5: NUMERO, 10: NUMERO },
   opcionales: { 1: LETRAS, 7: NUMERO, 8: LETRAS, 13: LETRAS, 14: NUMERO },
-  hiopos: { 0: NUMERO, 2: LETRAS, 3: LETRAS, 5: CODIGO },
+  hiopos: { 0: LETRAS, 3: CODIGO },
 };
 
 /** Devuelve { tipo, filas } con los títulos en filas[0] (los agrega si faltan), o null si no reconoce la planilla. */
@@ -103,11 +109,13 @@ function reconocer(filas) {
   for (const [tipo, forma] of Object.entries(FORMA)) {
     const titulos = TITULOS[tipo], conCab = cab.some(c => c && titulos.some(t => t.trim() === c));
     const datos = conCab ? filas.slice(1) : filas;
-    const calza = Object.entries(forma).every(([c, re]) => {
+    const es = (c, re) => {
       const vals = datos.map(r => texto(r[c])).filter(Boolean);
       return vals.filter(v => re.test(v)).length > vals.length / 2;
-    });
-    if (calza) return { tipo, filas: [[...titulos], ...datos] };
+    };
+    const desde = tipo === "hiopos" ? cab.findIndex((_, c) => es(c, CODIGO)) - 3 : 0;  // HIOPOS se ubica por la columna del código
+    if (desde >= 0 && Object.entries(forma).every(([c, re]) => es(desde + +c, re)))
+      return { tipo, filas: [[...Array(desde).fill(null), ...titulos], ...datos] };
   }
   return null;
 }

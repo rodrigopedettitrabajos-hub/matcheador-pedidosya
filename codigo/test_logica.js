@@ -53,8 +53,12 @@ con([P.map(t => t === "SKU" ? null : t), p1], "productos", "SKU", 6, 2);
 con([o1], "opcionales", "ID Producto", 14, 2);
 con([h1, h2, h3], "hiopos", "Cód. PedidosYa", 5, 4);
 assert.strictEqual(m.prepararHiopos(m.reconocer([h1, h2, h3]).filas)[0].cod, "10-10");
+const t1 = [10, 10, "TARIFA A", "ALITAS X 6", "", 499, "10-10"], t2 = [10, 10, "TARIFA B", "ALITAS X 6", "", 550, "10-10"], t3 = [11, 11, "TARIFA A", "PAPAS", "MINUTAS", 200, "11-11"];
+con([t1, t2, t3], "hiopos", "Artículo", 3, 4);
+assert.deepStrictEqual(m.prepararHiopos(m.reconocer([t1, t2, t3]).filas).map(h => [h.cod, h.nombre, h.familia, h.precio]),
+  [["10-10", "ALITAS X 6", "", null], ["11-11", "PAPAS", "MINUTAS", 200]], "una fila por tarifa es un solo artículo");
 assert.strictEqual(m.reconocer([p1.filter((_, i) => i !== 7)]), null, "columnas corridas: mejor avisar que escribir el SKU en otra columna");
 assert.strictEqual(m.reconocer([]), null);
 assert.strictEqual(m.reconocer([["cualquier", "cosa"]]), null);
 
-console.log(`OK: ${casos.length + 17} casos de matcher.js`);
+console.log(`OK: ${casos.length + 19} casos de matcher.js`);
